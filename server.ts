@@ -248,6 +248,7 @@ async function forwardToFormSubmit(
   recipientEmail: string,
   origin: string,
   referer: string,
+  userAgent: string,
 ): Promise<void> {
   const formSubmitUrl = `https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`;
   const response = await fetch(formSubmitUrl, {
@@ -257,6 +258,7 @@ async function forwardToFormSubmit(
       Accept: 'application/json',
       Referer: referer,
       Origin: origin,
+      'User-Agent': userAgent,
     },
     body: JSON.stringify({
       name: payload.name,
@@ -377,9 +379,12 @@ async function startServer(): Promise<void> {
 
     const recipientEmail = getRecipientEmail();
     const {origin, referer} = resolveRequestOrigin(req);
+    const userAgent =
+      sanitizeSingleLine(req.headers['user-agent']) ||
+      'Mozilla/5.0 (compatible; CVWebContact/1.0)';
 
     try {
-      await forwardToFormSubmit({name, email, phone, subject, message}, recipientEmail, origin, referer);
+      await forwardToFormSubmit({name, email, phone, subject, message}, recipientEmail, origin, referer, userAgent);
       res.json({
         ok: true,
         delivered: true,

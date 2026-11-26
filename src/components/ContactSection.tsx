@@ -6,7 +6,7 @@ interface CaptchaState {
   mode: 'server' | 'local';
   token: string;
   expectedCode: string;
-  svg: string;
+  imageUrl: string;
   loading: boolean;
   error: string | null;
 }
@@ -17,7 +17,7 @@ interface SubmitState {
   recipient?: string;
 }
 
-function createLocalCaptcha(): {code: string; svg: string} {
+function createLocalCaptcha(): {code: string; imageUrl: string} {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
   for (let i = 0; i < 5; i += 1) {
@@ -26,30 +26,69 @@ function createLocalCaptcha(): {code: string; svg: string} {
 
   const width = 188;
   const height = 56;
-  const noiseLines = [
-    `<line x1="12" y1="16" x2="174" y2="42" stroke="#7DD3FC" stroke-width="1.25" stroke-opacity="0.6" />`,
-    `<line x1="18" y1="46" x2="168" y2="14" stroke="#94A3B8" stroke-width="1.25" stroke-opacity="0.5" />`,
-    `<line x1="8" y1="28" x2="180" y2="26" stroke="#7DD3FC" stroke-width="1" stroke-opacity="0.45" />`,
-  ].join('');
 
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+
+    if (ctx) {
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle anti-bot lines
+      const lineColors = ['#7DD3FC', '#94A3B8', '#BAE6FD'];
+      for (let i = 0; i < 4; i += 1) {
+        ctx.beginPath();
+        ctx.strokeStyle = lineColors[i % lineColors.length];
+        ctx.lineWidth = 1.25;
+        ctx.moveTo(Math.random() * 40, 8 + Math.random() * (height - 16));
+        ctx.lineTo(width - 40 + Math.random() * 40, 8 + Math.random() * (height - 16));
+        ctx.stroke();
+      }
+
+      // Subtle dots
+      for (let i = 0; i < 16; i += 1) {
+        ctx.fillStyle = 'rgba(100, 116, 139, 0.35)';
+        ctx.beginPath();
+        ctx.arc(8 + Math.random() * (width - 16), 6 + Math.random() * (height - 12), 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw each character with slight rotation
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      code.split('').forEach((char, index) => {
+        const x = 28 + index * 32 + (Math.random() * 4 - 2);
+        const y = height / 2 + (Math.random() * 6 - 3);
+        const angle = ((Math.random() * 24 - 12) * Math.PI) / 180;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.font = '700 25px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = index % 2 === 0 ? '#0F172A' : '#0369A1';
+        ctx.fillText(char, 0, 0);
+        ctx.restore();
+      });
+
+      return {code, imageUrl: canvas.toDataURL('image/png')};
+    }
+  }
+
+  // Fallback ASCII-only SVG encoded safely with UTF-8 encodeURIComponent (no btoa)
   const charElements = code
     .split('')
     .map((char, index) => {
-      const x = 24 + index * 32 + Math.floor(Math.random() * 5 - 2);
-      const y = 37 + Math.floor(Math.random() * 7 - 3);
-      const rotate = Math.floor(Math.random() * 22 - 11);
+      const x = 24 + index * 32;
+      const y = 37;
       const fill = index % 2 === 0 ? '#0F172A' : '#0369A1';
-      return `<text x="${x}" y="${y}" fill="${fill}" font-family="system-ui, sans-serif" font-size="26" font-weight="700" transform="rotate(${rotate} ${x} ${y})">${char}</text>`;
+      return `<text x="${x}" y="${y}" fill="${fill}" font-family="system-ui, sans-serif" font-size="26" font-weight="700">${char}</text>`;
     })
     .join('');
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Código de verificación anti-spam">
-    <rect width="${width}" height="${height}" rx="8" fill="#F8FAFC" />
-    ${noiseLines}
-    ${charElements}
-  </svg>`;
-
-  return {code, svg};
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" rx="8" fill="#F8FAFC" />${charElements}</svg>`;
+  return {code, imageUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`};
 }
 
 export function ContactSection() {
@@ -65,7 +104,7 @@ export function ContactSection() {
     mode: 'server',
     token: '',
     expectedCode: '',
-    svg: '',
+    imageUrl: '',
     loading: true,
     error: null,
   });
@@ -87,7 +126,7 @@ export function ContactSection() {
         mode: 'server',
         token: data.token,
         expectedCode: '',
-        svg: data.svg,
+        imageUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(data.svg)}`,
         loading: false,
         error: null,
       });
@@ -98,7 +137,7 @@ export function ContactSection() {
         mode: 'local',
         token: '',
         expectedCode: local.code,
-        svg: local.svg,
+        imageUrl: local.imageUrl,
         loading: false,
         error: null,
       });
@@ -222,8 +261,8 @@ export function ContactSection() {
         }),
       });
 
-      if (response.status === 404) {
-        // Static hosting fallback without serverless backend
+      if (response.status === 404 || response.status >= 500) {
+        // Fallback directly from the browser when backend is absent (404) or blocked upstream (5xx)
         const directResult = await sendDirectViaFormSubmit({
           name: cleanName,
           email: cleanEmail,
@@ -525,7 +564,7 @@ export function ContactSection() {
                       <span className="text-xs text-slate-400">Generando...</span>
                     ) : (
                       <img
-                        src={`data:image/svg+xml;utf8,${encodeURIComponent(captcha.svg)}`}
+                        src={captcha.imageUrl}
                         alt="Código de verificación anti-spam"
                         className="w-full h-full object-contain select-none"
                       />

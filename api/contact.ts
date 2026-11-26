@@ -196,6 +196,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   }
 
   const {origin, referer} = resolveRequestOrigin(req);
+  const userAgent =
+    sanitizeSingleLine(req.headers['user-agent']) ||
+    'Mozilla/5.0 (compatible; CVWebContact/1.0)';
   const formSubmitUrl = `https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`;
 
   try {
@@ -206,6 +209,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         Accept: 'application/json',
         Referer: referer,
         Origin: origin,
+        'User-Agent': userAgent,
       },
       body: JSON.stringify({
         name: payload.name,
