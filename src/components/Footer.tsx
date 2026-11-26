@@ -1,7 +1,10 @@
 import {ArrowUp} from 'lucide-react';
+import {useState} from 'react';
 import {PROFILE} from '../data/cvData';
 
 export function Footer() {
+  const [iconFailed, setIconFailed] = useState(false);
+
   const scrollToTop = () => {
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
@@ -9,12 +12,25 @@ export function Footer() {
   return (
     <footer className="bg-slate-900 text-slate-300 border-t border-slate-800">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <div>
-          <p className="font-display text-base font-bold text-white">{PROFILE.fullName}</p>
-          <p className="mt-1 text-xs text-slate-400">
-            © {new Date().getFullYear()} · {PROFILE.postalCode} {PROFILE.city} ({PROFILE.province}) ·{' '}
-            <span className="italic">Currículum Vitae Profesional</span>
-          </p>
+        <div className="flex items-center gap-3.5">
+          {!iconFailed && (
+            <div className="w-10 h-10 rounded-full bg-white p-1 shrink-0 flex items-center justify-center">
+              <img
+                src={PROFILE.monogramSrc}
+                alt="Monograma PS"
+                referrerPolicy="no-referrer"
+                onError={() => setIconFailed(true)}
+                className="w-full h-full object-contain rounded-full"
+              />
+            </div>
+          )}
+          <div>
+            <p className="font-display text-base font-bold text-white">{PROFILE.fullName}</p>
+            <p className="mt-0.5 text-xs text-slate-400">
+              © {new Date().getFullYear()} · {PROFILE.postalCode} {PROFILE.city} ({PROFILE.province}) ·{' '}
+              <span className="italic">Currículum Vitae Profesional</span>
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-5 text-xs font-medium">

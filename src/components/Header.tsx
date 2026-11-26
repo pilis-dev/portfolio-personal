@@ -13,6 +13,7 @@ const NAV_LINKS = [
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [iconFailed, setIconFailed] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
@@ -36,12 +37,22 @@ export function Header() {
       }`}
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+        {/* Zone 1: Single-line Brand Wordmark + Monogram */}
         <a
           href="#inicio"
-          className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700 rounded-sm"
+          className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700 rounded-sm"
         >
-          {PROFILE.fullName}
+          {!iconFailed && (
+            <img
+              src={PROFILE.monogramSrc}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              onError={() => setIconFailed(true)}
+              className="w-8 h-8 rounded-full object-contain bg-white shrink-0"
+            />
+          )}
+          <span>{PROFILE.fullName}</span>
         </a>
 
         {/* Zone 2: Clean single-line navigation links */}

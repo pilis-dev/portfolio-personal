@@ -1,6 +1,9 @@
+import {useState} from 'react';
 import {PROFILE} from '../data/cvData';
 
 export function ProfileSection() {
+  const [sealFailed, setSealFailed] = useState(false);
+
   return (
     <section id="perfil" aria-labelledby="perfil-heading" className="py-16 sm:py-20 bg-white border-b border-slate-200">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -34,31 +37,51 @@ export function ProfileSection() {
             </blockquote>
           </div>
 
-          {/* Factual Personal & Logistics Grid */}
-          <dl className="gsap-reveal lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-6 sm:p-7 space-y-4">
-            <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-slate-200/80">
-              <dt className="text-xs font-semibold text-slate-500">Nombre completo</dt>
-              <dd className="text-sm font-semibold text-slate-900 text-right">{PROFILE.fullName}</dd>
+          {/* Factual Personal & Logistics Card with Monogram Seal */}
+          <div className="gsap-reveal lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-6 sm:p-7">
+            <div className="flex items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-200">
+              <div>
+                <p className="text-xs font-semibold text-sky-700">Datos personales</p>
+                <p className="font-display text-base font-bold text-slate-900">{PROFILE.fullName}</p>
+              </div>
+              {!sealFailed && (
+                <div className="w-12 h-12 rounded-full bg-white border border-slate-200/80 p-1 shadow-xs shrink-0 flex items-center justify-center">
+                  <img
+                    src={PROFILE.monogramSrc}
+                    alt="Monograma PS de Mª Pilar Sánchez"
+                    referrerPolicy="no-referrer"
+                    onError={() => setSealFailed(true)}
+                    className="w-full h-full object-contain rounded-full"
+                  />
+                </div>
+              )}
             </div>
-            <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-slate-200/80">
-              <dt className="text-xs font-semibold text-slate-500">Fecha de nacimiento</dt>
-              <dd className="text-sm font-medium text-slate-800 tabular-nums text-right">{PROFILE.birthDate}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-slate-200/80">
-              <dt className="text-xs font-semibold text-slate-500">Residencia</dt>
-              <dd className="text-sm font-medium text-slate-800 text-right">
-                <span className="tabular-nums">{PROFILE.postalCode}</span> {PROFILE.city} ({PROFILE.province})
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-slate-200/80">
-              <dt className="text-xs font-semibold text-slate-500">Movilidad</dt>
-              <dd className="text-sm font-medium text-slate-800 text-right">{PROFILE.drivingLicense}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-xs font-semibold text-slate-500">Acreditación</dt>
-              <dd className="text-sm font-medium text-slate-800 text-right">{PROFILE.disabilityNote}</dd>
-            </div>
-          </dl>
+
+            <dl className="space-y-4">
+              <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-slate-200/80">
+                <dt className="text-xs font-semibold text-slate-500">Nombre completo</dt>
+                <dd className="text-sm font-semibold text-slate-900 text-right">{PROFILE.fullName}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-slate-200/80">
+                <dt className="text-xs font-semibold text-slate-500">Fecha de nacimiento</dt>
+                <dd className="text-sm font-medium text-slate-800 tabular-nums text-right">{PROFILE.birthDate}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-slate-200/80">
+                <dt className="text-xs font-semibold text-slate-500">Residencia</dt>
+                <dd className="text-sm font-medium text-slate-800 text-right">
+                  <span className="tabular-nums">{PROFILE.postalCode}</span> {PROFILE.city} ({PROFILE.province})
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-slate-200/80">
+                <dt className="text-xs font-semibold text-slate-500">Movilidad</dt>
+                <dd className="text-sm font-medium text-slate-800 text-right">{PROFILE.drivingLicense}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-xs font-semibold text-slate-500">Acreditación</dt>
+                <dd className="text-sm font-medium text-slate-800 text-right">{PROFILE.disabilityNote}</dd>
+              </div>
+            </dl>
+          </div>
         </div>
       </div>
     </section>

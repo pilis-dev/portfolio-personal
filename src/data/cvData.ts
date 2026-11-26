@@ -41,6 +41,7 @@ export const PROFILE = {
   drivingLicense: 'Permiso de conducir B (vehículo propio)',
   disabilityNote: 'Certificado de incapacidad TOTAL',
   portraitSrc: '/assets/pilar-sanchez-0.jpg',
+  monogramSrc: '/assets/aistudio/Monograma_elegante_PS_en_azul_c7e7145b.png',
   cvPdfHref: '/assets/aistudio/CV_M__Pilar_S_nchez_cd58e2ff.pdf',
 };
 
