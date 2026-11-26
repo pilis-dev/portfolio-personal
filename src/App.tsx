@@ -116,6 +116,45 @@ export default function App() {
           },
         );
       });
+
+      // ScrollTrigger vertical timeline line & traveling dot for Formal Education
+      const timelineTrack = mainRef.current?.querySelector<HTMLElement>('.gsap-timeline-track');
+      const timelineProgress = mainRef.current?.querySelector<HTMLElement>('.gsap-timeline-progress');
+      const timelineDot = mainRef.current?.querySelector<HTMLElement>('.gsap-timeline-dot');
+
+      if (timelineTrack && timelineProgress && timelineDot) {
+        gsap.fromTo(
+          timelineProgress,
+          {scaleY: 0},
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: timelineTrack,
+              start: 'top 72%',
+              end: 'bottom 62%',
+              scrub: 0.35,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+
+        gsap.fromTo(
+          timelineDot,
+          {y: 0},
+          {
+            y: () => Math.max(0, timelineTrack.clientHeight - 30),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: timelineTrack,
+              start: 'top 72%',
+              end: 'bottom 62%',
+              scrub: 0.35,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      }
     }, mainRef);
 
     return () => {

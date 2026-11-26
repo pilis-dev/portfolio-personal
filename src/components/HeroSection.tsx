@@ -82,14 +82,14 @@ export function HeroSection() {
               {/* Moving Architectural Objects (GSAP) */}
               <div
                 aria-hidden="true"
-                className="gsap-float-card absolute -top-3 -right-3 w-20 h-20 rounded-xl bg-sky-200/80 border border-sky-300/70 -z-10"
+                className="gsap-float-card absolute -top-3 -right-3 w-20 h-20 rounded-xl bg-sky-200/80 -z-10"
               />
               <div
                 aria-hidden="true"
                 className="gsap-float-reverse absolute -bottom-3 -left-3 w-24 h-16 rounded-xl bg-slate-800 -z-10"
               />
 
-              <figure className="bg-white rounded-2xl border border-slate-200 shadow-sm p-3">
+              <figure className="bg-white rounded-2xl shadow-sm p-3">
                 <div className="overflow-hidden rounded-xl bg-slate-100 aspect-[4/5]">
                   {portraitFailed ? (
                     <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-50 to-slate-100 text-slate-600 p-4 text-center">
