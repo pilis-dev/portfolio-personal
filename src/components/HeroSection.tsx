@@ -117,8 +117,8 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Full-Width Factual Timeline Summary Strip below Split Hero */}
-        <div className="mt-12 pt-7 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Full-Width Work Experience Summary Strip below Split Hero */}
+        <div className="mt-12 pt-7 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           {HERO_HIGHLIGHTS.map((item, idx) => (
             <div
               key={item.period}

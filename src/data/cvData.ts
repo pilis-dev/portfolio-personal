@@ -46,8 +46,7 @@ export const PROFILE = {
 
 export const HERO_HIGHLIGHTS = [
   {period: '2002 y 2007', label: 'Auxiliar Administrativa · Complejo Frigorífico (2002) y FATCO, S.L. (2007)'},
-  {period: '1990 · 2002 · 2007 · 2026', label: 'Formación Administrativa y Digital · Nazaret, ContaPlus/Office, Amara Formación y Centro Seim'},
-  {period: '1997 – 2008', label: 'Encargada de Comercio, Comercial y Dependienta · Gestión de tienda, stock, proveedores y caja'},
+  {period: '1997 – 2008', label: 'Encargada de Comercio, Comercial y Dependienta · Autónoma, Perfumerías IF, Myrurgia, Procter & Gamble y Calzados DON PIE'},
   {period: '2009 – 2025', label: 'Sociosanitaria · Residencia Berra (Asociación ERROAK 2009 y Domusvi 2009–2025)'},
 ];
 
